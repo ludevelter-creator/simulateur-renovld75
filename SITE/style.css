@@ -1,0 +1,273 @@
+:root{
+  --bg:#F5EDE0; --panel:#fff; --text:#222; --muted:#666;
+  --accent:#EE8B6D; --accent2:#0ea5a3;--accent-hover:#F29C82;--border:rgba(0,0,0,.12);
+  --radius:14px; --shadow:0 8px 24px rgba(0,0,0,.06);
+  --brand: #E07B5F;      /* terracotta */
+  --brand-600: #CF6C53;  /* hover */
+  --brand-700: #B95E47;  /* active */
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:40px auto;padding:0 18px}
+h1{margin:0 0 6px;font-size:28px}
+h2{margin:0 0 12px;font-size:22px}
+.sub{margin:0 0 16px;color:var(--muted)}
+.steps{background: transparent !important; display:flex;gap:10px;list-style:none;padding:0 !important;margin:0 0 18px !important; border: none !important;box-shadow: none !important;}
+.steps li{padding:8px 14px;border:1px solid var(--border);border-radius:999px;color:var(--muted); background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.05); font-weight:600; transition: all .2s ease; }
+.steps li.active{background:var(--accent);color:#fff;border-color:var(--accent); box-shadow:0 4px 10px rgba(224,123,95,.25);}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:18px; overflow:visible;max-height: none }
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.room{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer;display:flex;flex-direction:column}
+.room input{display:none}
+.room img{width:100%;height:150px;object-fit:cover;display: block;}
+.room .label{padding:8px 10px;font-weight:600}
+.room.selected{outline:2px solid var(--accent)}
+.right{ text-align:right; }
+.muted{color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+fieldset{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
+legend{padding:0 8px;color:#333;font-weight:600}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.row .col{display:flex;flex-direction:column;gap:6px}
+label{font-size:14px;font-weight:600}
+input[type="number"], select, input[type="text"]{padding:10px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.opt{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.opt label{display:flex;align-items:center;gap:8px;font-weight:600}
+.badge{display:inline-block;padding:6px 8px;border-radius:8px;background:#f3f4f6;border:1px solid var(--border)}
+.help-italic{ font-style:italic; }
+/* Fond gris clair pour chaque fieldset de pièce */
+.room-card {
+  background: #f3f4f6;        /* gris clair */
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+/* uniformiser les champs texte de l'étape 4 */
+#contactForm input[type="text"],
+#contactForm input[type="email"],
+#contactForm input[type="tel"]{
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#fff;
+  width:100%;
+}
+
+/* Récap — aligne toutes les colonnes numériques à droite */
+#summary table th.right,
+#summary table td.right { text-align: right; }
+
+/* Titre “Travaux à réaliser” en Kalam */
+.kalam { font-family: "Kalam", cursive; }
+
+/* Petites infos conditionnelles (murs/peinture + plafond) */
+.info-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.info-note b, .info-note strong { font-weight: 700; }
+.info-note em { font-style: italic; font-weight: 700; } /* pour “Informations …” en gras+italique */
+.note{font-size:13px;color:var(--muted)}
+.note.tva-note{ text-align:right; margin:6px 0 0; font-style:italic }
+.tva-note{margin:6px 8px 10px;font-style:italic;text-align:right}
+.actions{display:flex;justify-content:center;margin-top:10px;gap:10px}
+.actions.between{justify-content:space-between}
+.btn{appearance:none;border:none;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+.btn:hover{ background:var(--accent-hover); }
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--border)}
+.foot{padding:28px 0;text-align:center;color:var(--muted)}
+@media (max-width:800px){ .row{grid-template-columns:1fr} }
+/* Impression : ne garder que le récap + formulaire */
+@media print {
+  /* Fond blanc et texte sombre */
+  html, body { background:#fff !important; color:#111 !important; height:auto; overflow-y:auto;}
+
+  /* Masquer tout ce qui n'est pas l'étape 3 */
+  #step1, #step2, .steps, .foot { display:none !important; }
+
+  /* Afficher l'étape 3 plein large, retirer les ombres/bordures inutiles */
+  #step3.card { border:none !important; box-shadow:none !important; }
+
+  /* Cacher les boutons lors de l’impression */
+  .actions, .btn { display:none !important; }
+
+  /* Améliorer le tableau */
+  #summary table th, #summary table td {
+    border-bottom: 1px solid #ddd !important;
+    padding: 6px 0 !important;
+    color:#111 !important;
+  }
+
+  /* S’assurer que les champs du formulaire restent visibles si utiles */
+  input, select { border:1px solid #999 !important; }
+}
+/* Note peinture étape 3 */
+.paint-note{
+  margin-top:10px;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#fffef9;
+  font-style:italic;              /* toute la note en italique */
+}
+.paint-note strong{
+  font-style:normal;              /* le mot "Informations peinture" non italique */
+  font-weight:800;                /* plus gras */
+  font-size:1.05rem;              /* un poil plus grand */
+}
+/* Cartes récap */
+.recap-card{
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#fff;
+  padding:12px;
+  margin:12px 0;
+}
+.recap-sub{
+  border:1px dashed var(--border);
+  border-radius:10px;
+  padding:8px;
+  margin:8px 0;
+  background:#fafafa;
+}
+.recap-room-title{
+  font-family:"Kalam", cursive;
+  font-size:1.15rem;
+  margin:0 0 6px;
+}
+
+.recap-room-title,
+#summary h2.recap-room-title {
+  font-family:"Kalam", cursive;
+  font-size:1.15rem;
+  margin:0 0 6px;
+  padding-bottom:4px;
+  border-bottom:2px solid var(--brand, #E07B5F);
+}
+
+.recap-table thead th { background:#f3f3f3; }
+
+/* Aligne tout sauf la 1re colonne à droite + largeurs fixes cohérentes */
+.recap-table { table-layout: fixed; width:100%; border-collapse:collapse; }
+.recap-table col.poste  { width:auto; }
+.recap-table col.qt     { width:80px; }
+.recap-table col.mo     { width:80px; }
+.recap-table col.fourn  { width:80px; }
+.recap-table col.total  { width:80px; }
+
+.recap-table th:nth-child(n+2),
+.recap-table td:nth-child(n+2) { text-align:right; }
+
+#summary .recap-table thead th{ background:#f3f4f6 !important; }
+#summary .recap-table thead th{ color:#333 !important; }
+#summary .recap-table th.right, #summary .recap-table td.right{ text-align:right; }
+
+
+.simu-warning{
+  margin:0 0 12px 0;
+  padding:10px 12px;
+  border:1px solid #e6e6e6;
+  border-left: 4px solid var(--terracotta, #E07B5F);
+  border-radius:8px;
+  background:#f5f3f1;
+  line-height:1.35;
+}
+.simu-warning strong{ display:block; margin-bottom:4px; }
+
+/* Radios façon "chips" (repris de la page Contact) */
+.radio-question { margin-top: 16px; }
+.radio-question label.q { display:block; font-weight:700; margin-bottom:8px; }
+.radio-group { display:flex; justify-content:flex-start; gap:16px; flex-wrap:wrap; }
+.radio-group .chip {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px; border:1px solid #e9e9e9; border-radius:999px;
+  background:#fafafa; white-space:nowrap; cursor:pointer; transition:all .2s ease;
+}
+.radio-group input[type="radio"]{ transform:scale(1.1); }
+.radio-group input[type="radio"]:checked + span{
+  background:#fbe9e4; border-color:#E07B5F;
+  box-shadow:0 0 0 2px rgba(224,123,95,.25);
+  border-radius:999px; padding:2px 6px;
+}
+/* Encadré pleine largeur sous l'estimation */
+#summary .estimate-banner{
+  margin-top:18px;
+  padding:14px 16px;
+  background:#F5EDE0;         /* même fond que le simulateur */
+  border:1px solid #e4d9c8;    /* liseré doux */
+  border-radius:12px;
+  color:#333;
+  font-style:italic;
+}
+
+/* --- Fond global du simulateur --- */
+html, body.simulateur-page {
+  background-color: #F5EDE0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Si ton contenu principal est centré dans un conteneur blanc, enlève ce fond blanc */
+.simulateur-page #app,
+.simulateur-page main{
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* ——— Fond plein #F5EDE0 partout pour le simulateur ——— */
+html,
+body,
+body.simulateur-page,
+body.simulateur-page #app {
+  background:#F5EDE0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  min-height:100%;
+}
+
+/* Si un wrapper global du thème impose un fond blanc */
+body.simulateur-page > *:not(footer) {
+  background:transparent !important;
+}
+
+/* Les cartes restent blanches (c’est voulu) */
+.card { background:#fff; }
+
+/* Pas de marge “centrage” qui pourrait laisser voir du blanc sur les bords */
+.simulateur-page .wrap { background:transparent !important; }
+
+/* Supprime toute bulle ou fond autour du bloc complet d’étapes */
+.steps {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin-top: 0;
+}
+
+.steps li.clickable { cursor:pointer; background:#fff; }
+.steps li.clickable:hover {
+  background:#fdfaf8;
+  box-shadow:0 4px 10px rgba(0,0,0,.08);
+  transform:translateY(-1px);
+}
+
+#summary [contenteditable="true"]{
+  outline: 0;
+  border-bottom: 1px dashed #e0c7bb;
+}
+#summary [contenteditable="true"]:focus{
+  background:#fffaf7;
+}
+#adminToolbar .btn.alt{ background:#fff; }
+#summary td[contenteditable="true"]{
+  outline: 2px solid transparent;
+}
+#summary td[contenteditable="true"]:focus{
+  outline-color: rgba(224,123,95,.35);
+  background:#fff8f5;
+}

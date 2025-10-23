@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éditeur de devis — RénovationLD75</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5EDE0; --panel:#fff; --ink:#222; --muted:#666; --line:#e6e6e6;
+  --brand:#E07B5F; --brand-600:#CF6C53; --accent:#EE8B6D;
+  --radius:14px; --shadow:0 8px 24px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1100px;margin:32px auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+h1{font:700 32px/1.1 "Kalam", cursive; color:var(--brand); margin:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:#111;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.ghost{background:#fff}
+.btn.warn{background:#fff3f0;border-color:#ffcab8;color:#7a2d16}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.small{font-size:13px;color:var(--muted)}
+input[type="text"], input[type="number"]{
+  width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:#111;
+}
+.grid{display:grid; gap:10px; grid-template-columns:1fr 120px 120px 120px 120px 46px}
+.grid .th{font-weight:700; color:#444}
+.grid .cell{display:flex; align-items:center}
+.grid .cell input{text-align:right}
+.grid .cell.desc input{text-align:left}
+.grid .row{display:contents}
+.grid .header{display:contents; border-bottom:1px solid var(--line)}
+.row .del{display:flex;align-items:center;justify-content:center}
+.row .del button{border:none;background:transparent;cursor:pointer;font-size:18px;line-height:1}
+.section{border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff}
+.section-head{display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:10px}
+.section-head .left{display:flex; gap:10px; align-items:center}
+.section-title{font-weight:700; font-size:18px}
+.section-title[contenteditable]{padding:6px 8px; border:1px dashed transparent; border-radius:8px}
+.section-title[contenteditable]:focus{outline:none;border-color:#ffd2c4;background:#fff7f4}
+.section-footer{display:flex; justify-content:flex-end; gap:12px; margin-top:8px}
+.totbox{border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fafafa; min-width:240px}
+.totbox table{width:100%}
+.totbox td{padding:4px 6px; text-align:right}
+.totbox td:first-child{text-align:left}
+hr.sep{border:none; border-top:1px dashed #e0d7c8; margin:12px 0}
+.note{background:#fff7f2;border:1px solid #ffd6c9;border-radius:12px;padding:10px 12px;color:#5a2d1f}
+.import-area{width:100%; min-height:120px; font-family:ui-monospace,Consolas,monospace}
+footer{margin:18px 0; text-align:center; color:var(--muted);}
+
+/* Impression = PDF propre */
+@media print{
+  .toolbar, .controls, .importer, .note, .btn, textarea { display:none !important; }
+  body{background:#fff;}
+  .wrap{max-width:100%; margin:0; padding:0 10mm;}
+  .card{box-shadow:none;border:none;padding:0}
+  .section{page-break-inside:avoid;}
+  .totbox{background:#fff;border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Éditeur de devis</h1>
+      <div class="toolbar">
+        <button class="btn primary" id="addSection">+ Ajouter une section</button>
+        <button class="btn" id="exportPDF">🧾 Export PDF</button>
+        <button class="btn ghost" id="saveLocal">💾 Sauvegarder</button>
+        <button class="btn ghost" id="loadLocal">📂 Recharger</button>
+        <button class="btn warn" id="clearAll">🗑️ Vider</button>
+      </div>
+    </header>
+
+    <!-- Import optionnel depuis le simulateur -->
+    <div class="card importer">
+      <div class="note"><strong>Astuce :</strong> dans le simulateur, copie le HTML du récap (div <code>#summary</code>) et colle-le ici pour pré-remplir. Tu peux aussi partir de zéro.</div>
+      <div class="controls">
+        <button class="btn" id="importFromHTML">Importer depuis HTML</button>
+      </div>
+      <textarea id="importBox" class="import-area" placeholder="Colle ici le HTML du résumé (#summary)…"></textarea>
+    </div>
+
+    <!-- Zone du devis -->
+    <div id="quote" class="card"></div>
+
+    <!-- Totaux généraux -->
+    <div class="section-footer">
+      <div class="totbox" id="grandTotals">
+        <table>
+          <tr><td>Total main d’œuvre (MO)</td><td id="g_mo">0 €</td></tr>
+          <tr><td>Total fournitures</td><td id="g_f">0 €</td></tr>
+          <tr><td><strong>Total TTC</strong></td><td id="g_t"><strong>0 €</strong></td></tr>
+        </table>
+        <div class="small">TVA non applicable, art. 293 B du CGI</div>
+      </div>
+    </div>
+
+    <footer>© <span id="year"></span> RénovationLD75</footer>
+  </div>
+
+<script>
+/* ====== Modèle de données ======
+state = [
+  { title:"Mise en chantier", rows:[ {desc:"Protection…", qty:"1 forfait", mo:150, f:0}, … ] },
+  …
+]
+*/
+const qs  = (s, r=document)=> r.querySelector(s);
+const qsa = (s, r=document)=> [...r.querySelectorAll(s)];
+const money = (n)=> Math.round(Number(n||0));
+const fmt = (n)=> new Intl.NumberFormat('fr-FR').format(money(n)) + ' €';
+
+let state = []; // sections
+
+function render(){
+  const root = qs('#quote');
+  root.innerHTML = '';
+  let gMO=0, gF=0;
+
+  state.forEach((sec, sidx)=>{
+    const section = document.createElement('div');
+    section.className = 'section';
+
+    // Header section (titre + actions)
+    const head = document.createElement('div');
+    head.className = 'section-head';
+
+    const left = document.createElement('div');
+    left.className = 'left';
+    const title = document.createElement('div');
+    title.className = 'section-title';
+    title.contentEditable = 'true';
+    title.textContent = sec.title || 'Nouvelle section';
+    title.addEventListener('input', ()=>{ sec.title = title.textContent.trim(); });
+    left.appendChild(title);
+
+    const right = document.createElement('div');
+    right.className = 'controls';
+    const btnAddRow = document.createElement('button');
+    btnAddRow.className = 'btn';
+    btnAddRow.textContent = '+ Ajouter un poste';
+    btnAddRow.addEventListener('click', ()=>{ addRow(sidx); });
+
+    const btnDelSection = document.createElement('button');
+    btnDelSection.className = 'btn warn';
+    btnDelSection.textContent = 'Supprimer section';
+    btnDelSection.addEventListener('click', ()=>{
+      if(confirm('Supprimer toute la section ?')){ state.splice(sidx,1); render(); }
+    });
+
+    right.appendChild(btnAddRow);
+    right.appendChild(btnDelSection);
+    head.appendChild(left); head.appendChild(right);
+
+    // Table-like rows
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    const header = document.createElement('div');
+    header.className = 'header';
+    header.innerHTML = `
+      <div class="th">Poste</div>
+      <div class="th" style="text-align:right">Qté</div>
+      <div class="th" style="text-align:right">MO (€)</div>
+      <div class="th" style="text-align:right">Fourn (€)</div>
+      <div class="th" style="text-align:right">Total (€)</div>
+      <div class="th"> </div>
+    `;
+    grid.appendChild(header);
+
+    let sMO=0, sF=0;
+    sec.rows.forEach((r, ridx)=>{
+      const row = document.createElement('div');
+      row.className = 'row';
+
+      // Desc
+      const cDesc = document.createElement('div'); cDesc.className='cell desc';
+      const iDesc = document.createElement('input'); iDesc.type='text'; iDesc.value = r.desc || '';
+      iDesc.placeholder = 'Intitulé du poste';
+      iDesc.addEventListener('input', ()=>{ r.desc = iDesc.value; });
+      cDesc.appendChild(iDesc);
+
+      // Qté
+      const cQty = document.createElement('div'); cQty.className='cell';
+      const iQty = document.createElement('input'); iQty.type='text'; iQty.value = r.qty || '';
+      iQty.placeholder = 'ex: 12 m²';
+      iQty.addEventListener('input', ()=>{ r.qty = iQty.value; });
+      cQty.appendChild(iQty);
+
+      // MO
+      const cMO = document.createElement('div'); cMO.className='cell';
+      const iMO = document.createElement('input'); iMO.type='number'; iMO.step='1'; iMO.min='0'; iMO.value = r.mo ?? 0;
+      iMO.addEventListener('input', ()=>{ r.mo = Number(iMO.value||0); updateTotals(); });
+      cMO.appendChild(iMO);
+
+      // Fourn
+      const cF = document.createElement('div'); cF.className='cell';
+      const iF = document.createElement('input'); iF.type='number'; iF.step='1'; iF.min='0'; iF.value = r.f ?? 0;
+      iF.addEventListener('input', ()=>{ r.f = Number(iF.value||0); updateTotals(); });
+      cF.appendChild(iF);
+
+      // Total row (lecture seule)
+      const cT = document.createElement('div'); cT.className='cell';
+      const tRow = document.createElement('input'); tRow.type='text'; tRow.readOnly = true;
+      tRow.value = fmt((r.mo||0)+(r.f||0));
+      cT.appendChild(tRow);
+
+      // Delete row
+      const cDel = document.createElement('div'); cDel.className='cell del';
+      const bDel = document.createElement('button'); bDel.innerHTML = '✕';
+      bDel.title = 'Supprimer le poste';
+      bDel.addEventListener('click', ()=>{ sec.rows.splice(ridx,1); render(); });
+      cDel.appendChild(bDel);
+
+      // append
+      grid.appendChild(cDesc);
+      grid.appendChild(cQty);
+      grid.appendChild(cMO);
+      grid.appendChild(cF);
+      grid.appendChild(cT);
+      grid.appendChild(cDel);
+
+      sMO += Number(r.mo||0);
+      sF  += Number(r.f||0);
+    });
+
+    // Footer section (totaux)
+    const foot = document.createElement('div');
+    foot.className = 'section-footer';
+    foot.innerHTML = `
+      <div class="totbox">
+        <table>
+          <tr><td>Total MO (section)</td><td>${fmt(sMO)}</td></tr>
+          <tr><td>Total Fourn (section)</td><td>${fmt(sF)}</td></tr>
+          <tr><td><strong>Total section</strong></td><td><strong>${fmt(sMO+sF)}</strong></td></tr>
+        </table>
+      </div>
+    `;
+
+    section.appendChild(head);
+    section.appendChild(grid);
+    section.appendChild(foot);
+    root.appendChild(section);
+
+    gMO += sMO; gF += sF;
+  });
+
+  qs('#g_mo').textContent = fmt(gMO);
+  qs('#g_f').textContent  = fmt(gF);
+  qs('#g_t').innerHTML    = `<strong>${fmt(gMO+gF)}</strong>`;
+}
+
+// recalcul “léger” sans re-render complet : ici on rerender pour rester simple/fiable
+function updateTotals(){ render(); }
+
+// actions
+function addSection(title='Nouvelle section'){
+  state.push({ title, rows:[] });
+  render();
+}
+function addRow(sidx){
+  state[sidx].rows.push({ desc:'', qty:'', mo:0, f:0 });
+  render();
+}
+
+// Import depuis HTML du simulateur (#summary)
+function importFromSummaryHTML(html){
+  // On cherche toutes les tables de poste
+  const div = document.createElement('div');
+  div.innerHTML = html;
+
+  const sections = [];
+
+  // Regroupe par blocs “recap-card” (pièces) + “Mise en chantier”
+  const mise = div.querySelector('h2, h3');
+  // 1) Mise en chantier
+  const miseBlock = div.querySelector('h2 + .recap-card table');
+  if (mise && miseBlock){
+    sections.push({
+      title: mise.textContent.trim() || 'Mise en chantier',
+      rows: extractRowsFromTable(miseBlock)
+    });
+  }
+  // 2) Pièces (recap-card)
+  div.querySelectorAll('.recap-card').forEach(card=>{
+    const titleEl = card.querySelector('h3');
+    const tables  = card.querySelectorAll('table');
+    let rows = [];
+    tables.forEach(t=> { rows = rows.concat(extractRowsFromTable(t)); });
+    if (rows.length){
+      sections.push({
+        title: (titleEl?.textContent.trim() || 'Pièce'),
+        rows
+      });
+    }
+  });
+
+  if (!sections.length){
+    alert('Aucun poste détecté. Vérifie que tu as bien collé le HTML du #summary.');
+    return;
+  }
+  state = sections;
+  render();
+}
+
+function extractRowsFromTable(table){
+  const out = [];
+  table.querySelectorAll('tbody tr').forEach(tr=>{
+    const tds = tr.querySelectorAll('td');
+    if (tds.length >= 5){
+      out.push({
+        desc: tds[0].innerText.trim(),
+        qty:  tds[1].innerText.trim(),
+        mo:   Number((tds[2].innerText||'0').replace(/[^\d.-]/g,''))||0,
+        f:    Number((tds[3].innerText||'0').replace(/[^\d.-]/g,''))||0
+      });
+    }
+  });
+  return out;
+}
+
+
+// Local save/load
+function saveLocal(){
+  localStorage.setItem('renov75_quote_state', JSON.stringify(state));
+  alert('Devis sauvegardé localement sur ce navigateur.');
+}
+function loadLocal(){
+  const raw = localStorage.getItem('renov75_quote_state');
+  if(!raw){ alert('Aucune sauvegarde locale trouvée.'); return; }
+  try{
+    state = JSON.parse(raw) || [];
+    render();
+  }catch(e){ alert('Lecture impossible.'); }
+}
+
+// Export PDF
+function exportPDF(){
+  window.print();
+}
+
+// Init
+(function(){
+  qs('#year').textContent = new Date().getFullYear();
+  qs('#addSection').addEventListener('click', ()=> addSection());
+  qs('#exportPDF').addEventListener('click', exportPDF);
+  qs('#saveLocal').addEventListener('click', saveLocal);
+  qs('#loadLocal').addEventListener('click', loadLocal);
+  qs('#clearAll').addEventListener('click', ()=>{
+    if(confirm('Vider entièrement le devis ?')){ state = []; render(); }
+  });
+
+  qs('#importFromHTML').addEventListener('click', ()=>{
+    const html = qs('#importBox').value.trim();
+    if(!html){ alert('Colle le HTML du récap (#summary) d’abord.'); return; }
+    importFromSummaryHTML(html);
+  });
+
+  // Devis de départ (optionnel)
+  state = [
+    { title:'Mise en chantier', rows:[
+      { desc:'Protection des surfaces (sols, meubles), calfeutrements, petites fournitures', qty:'1 forfait', mo:150, f:0 }
+    ]}
+  ];
+  render();
+})();
+</script>
+</body>
+</html>
