@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulateur d'estimation — RénovationLD75</title>
+  <link rel="stylesheet" href="style.css" />
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* titres simulateur en Kalam */
+  #step1 h2, #step2 h2, #step3 h2, #step3 h3 .steps li { font-family:"Kalam", cursive; }
+</style>
+
+</head>
+  <body class="simulateur-page">
+  <main id="app">
+
+    <!-- Étapes -->
+    <ol class="steps">
+      <li class="active">Pièces</li>
+      <li>Détails</li>
+      <li>Travaux</li>
+      <li>Récap</li>
+    </ol>
+
+    <!-- Étape 1 : Choix des pièces -->
+    <section id="step1" class="card">
+      <h2>1) Quelles pièces sont concernées ?</h2>
+      <p class="muted">Cochez librement. Vous préciserez quantités et surfaces à l’étape suivante.</p>
+
+      <div id="roomGrid" class="grid">
+        <!-- Items générés par JS -->
+      </div>
+
+      <div class="actions">
+        <button id="toStep2" class="btn" disabled>Valider les pièces</button>
+      </div>
+    </section>
+
+<!-- Étape 2 : Détails par pièce -->
+<section id="step2" class="card" hidden>
+  <h2>2) Détails par pièce</h2>
+
+  <!-- ℹ️ Détails sur le lieu du chantier -->
+<fieldset id="projectInfo" style="margin-bottom:12px">
+  <legend>Détails sur le lieu du chantier</legend>
+  <div class="row">
+    <div class="col">
+      <label>Étage</label>
+      <input type="number" id="etage" min="0" value="0">
+    </div>
+    <div class="col">
+      <label>Ascenseur</label>
+      <select id="ascenseur">
+        <option value="oui">Oui</option>
+        <option value="non">Non</option>
+      </select>
+    </div>
+    <!-- place-holder pour garder 3 colonnes alignées -->
+    <div class="col"></div>
+  </div>
+</fieldset>
+
+  <form id="detailsForm"></form>
+
+  <div class="actions between">
+    <button class="btn alt" id="backTo1" type="button">← Retour</button>
+    <button class="btn" id="toStep3Works" type="button">Valider les informations</button>
+  </div>
+</section>
+
+<!-- Étape 3 : Travaux par pièce -->
+<section id="step3works" class="card" hidden>
+  <h2 class="kalam">3) Travaux à réaliser</h2>
+  <form id="worksForm"></form>
+
+<div id="paintInfoBanner" class="note" style="display:none; margin-top:8px;">
+ <strong>Informations peinture</strong> — <em>Nous appliquons une peinture blanc mat pour les plafonds et une peinture blanche acrylique velours ou satinée pour les murs. Si vous désirez une autre finition (satin, laque...), nous ajusterons votre choix lors du rendez-vous.</em> 
+</div>
+
+  <div class="actions between">
+    <button class="btn alt" id="backTo2FromWorks" type="button">← Retour</button>
+    <button class="btn" id="toRecap" type="button">Valider les informations</button>
+  </div>
+</section>
+
+
+    <!-- Étape 3 : Récap -->
+    <section id="step3" class="card" hidden>
+      <h2>4) Récapitulatif</h2>
+      <div id="summary"></div>
+<!-- 📩 Envoi & rappel -->
+<form id="contactForm" name="devis-simulateur" netlify data-netlify="true" style="margin-top:16px">
+  <h3 style="margin:10px 0">Être rappelé</h3>
+<div class="opt" style="margin:8px 0">
+  <label>
+    <input type="checkbox" name="consent" id="consent" required>
+    J’accepte que mes données soient utilisées pour me recontacter au sujet de cette estimation.
+  </label>
+</div>
+<p class="note" style="margin-top:6px">
+  Vos données ne sont utilisées que pour répondre à votre demande d’estimation et ne sont pas revendues. 
+  Vous pouvez demander leur suppression à tout moment.
+</p>
+  <div class="row">
+    <div class="col">
+      <label>Nom</label>
+      <input type="text" name="nom" required>
+    </div>
+    <div class="col">
+      <label>Email</label>
+      <input type="email" name="email">
+    </div>
+    <div class="col">
+      <label>Téléphone</label>
+      <input type="tel" name="telephone" required>
+    </div>
+    <!-- Infos devis (admin ou pas) -->
+<div class="row" style="margin-top:10px">
+  <div class="col">
+    <label>Nom du client</label>
+    <input type="text" name="client_nom" placeholder="Nom et prénom">
+  </div>
+  <div class="col">
+    <label>Adresse (multi-lignes)</label>
+    <textarea name="adresse" rows="3" placeholder="Rue…&#10;Code postal Ville&#10;Étage, digicode…"></textarea>
+  </div>
+  <div class="col">
+    <label>Devis n°</label>
+    <input type="text" name="devis_no" placeholder="Ex.: 2025-001">
+    <label style="margin-top:8px">Validité (jours)</label>
+    <input type="number" name="validite_jours" min="1" value="60">
+  </div>
+</div>
+
+  <!-- À LA PLACE des cases "Être contacté par mail" / "Être appelé par téléphone" -->
+<div class="radio-question">
+  <label class="q">Comment souhaitez-vous être recontacté&nbsp;?</label>
+  <div class="radio-group">
+    <label class="chip">
+      <input type="radio" name="pref" value="email" checked>
+      <span>E-mail</span>
+    </label>
+    <label class="chip">
+      <input type="radio" name="pref" value="phone">
+      <span>Téléphone</span>
+    </label>
+  </div>
+</div>
+
+<!--<button class="btn alt" id="genDevisBtn" type="button">🧾 Générer le devis (pro)</button>-->
+
+
+  <!-- champs techniques pour Netlify -->
+  <input type="hidden" name="resume_texte" id="resume_texte">
+  <input type="hidden" name="total_estime" id="total_estime">
+  <input type="hidden" name="mention_tva" value="TVA non applicable, article 293 B du CGI">
+
+  <div class="actions between" style="margin-top:10px">
+    <button class="btn alt" id="callNow" type="button">📞 Appeler maintenant</button>
+    
+    <button class="btn" type="submit">Envoyer la demande</button>
+  </div>
+
+  <p class="note" style="margin-top:8px">
+   Cette estimation est indicative et ne remplace pas un devis après visite.
+  </p>
+</form>
+
+      <div class="actions between">
+        <button class="btn alt" id="backToWorks" type="button">← Modifier les détails</button>
+        <button class="btn" id="finalize" type="button">Finaliser</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">© <span id="year"></span> RénovationLD75</footer>
+  <script src="script.js"></script>
+</body>
+</html>
